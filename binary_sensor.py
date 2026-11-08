@@ -18,6 +18,7 @@ from .entity import HondaLinkEntity
 from .util import (
     any_light_on,
     any_open_state,
+    engine_running,
     get_path,
     maintenance_minder_on,
     maintenance_required,
@@ -70,6 +71,64 @@ BINARY_SENSORS: tuple[HondaLinkBinarySensorEntityDescription, ...] = (
         ),
     ),
     HondaLinkBinarySensorEntityDescription(
+        key="front_driver_door",
+        translation_key="front_driver_door",
+        device_class=BinarySensorDeviceClass.DOOR,
+        value_fn=lambda body: any_open_state(body, "doorStatus", ["firstRowDriver"]),
+    ),
+    HondaLinkBinarySensorEntityDescription(
+        key="front_passenger_door",
+        translation_key="front_passenger_door",
+        device_class=BinarySensorDeviceClass.DOOR,
+        value_fn=lambda body: any_open_state(body, "doorStatus", ["firstRowPassenger"]),
+    ),
+    HondaLinkBinarySensorEntityDescription(
+        key="rear_driver_side_door",
+        translation_key="rear_driver_side_door",
+        device_class=BinarySensorDeviceClass.DOOR,
+        value_fn=lambda body: any_open_state(body, "doorStatus", ["secondRowDriver"]),
+    ),
+    HondaLinkBinarySensorEntityDescription(
+        key="rear_passenger_side_door",
+        translation_key="rear_passenger_side_door",
+        device_class=BinarySensorDeviceClass.DOOR,
+        value_fn=lambda body: any_open_state(
+            body, "doorStatus", ["secondRowPassenger"]
+        ),
+    ),
+    HondaLinkBinarySensorEntityDescription(
+        key="front_driver_window",
+        translation_key="front_driver_window",
+        device_class=BinarySensorDeviceClass.WINDOW,
+        value_fn=lambda body: any_open_state(
+            body, "windowStatus", ["frontWindowDR"], "closeState"
+        ),
+    ),
+    HondaLinkBinarySensorEntityDescription(
+        key="front_passenger_window",
+        translation_key="front_passenger_window",
+        device_class=BinarySensorDeviceClass.WINDOW,
+        value_fn=lambda body: any_open_state(
+            body, "windowStatus", ["frontWindowAS"], "closeState"
+        ),
+    ),
+    HondaLinkBinarySensorEntityDescription(
+        key="rear_left_window",
+        translation_key="rear_left_window",
+        device_class=BinarySensorDeviceClass.WINDOW,
+        value_fn=lambda body: any_open_state(
+            body, "windowStatus", ["rearWindowRL"], "closeState"
+        ),
+    ),
+    HondaLinkBinarySensorEntityDescription(
+        key="rear_right_window",
+        translation_key="rear_right_window",
+        device_class=BinarySensorDeviceClass.WINDOW,
+        value_fn=lambda body: any_open_state(
+            body, "windowStatus", ["rearWindowRR"], "closeState"
+        ),
+    ),
+    HondaLinkBinarySensorEntityDescription(
         key="any_light_on",
         translation_key="any_light_on",
         device_class=BinarySensorDeviceClass.LIGHT,
@@ -91,12 +150,7 @@ BINARY_SENSORS: tuple[HondaLinkBinarySensorEntityDescription, ...] = (
         key="remote_engine_running",
         translation_key="remote_engine_running",
         device_class=BinarySensorDeviceClass.RUNNING,
-        value_fn=lambda body: (
-            str(
-                get_path(body, "remoteEngineStart.vehicleStartEvent.resStatus", "")
-            ).upper()
-            == "ON"
-        ),
+        value_fn=engine_running,
     ),
     HondaLinkBinarySensorEntityDescription(
         key="maintenance_minder_on",

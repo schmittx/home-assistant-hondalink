@@ -357,7 +357,8 @@ def any_open_state(
     found = False
     for key in keys:
         value = get_path(body, f"{base}.{key}.{state_key}")
-        if value is not None:
+        # A cloud blip reports "unknown" for every door at once; that's no reading, not "open"
+        if value is not None and str(value).strip().lower() not in ("", "unknown"):
             found = True
             if str(value).lower() != "closed":
                 return True
@@ -371,11 +372,25 @@ def any_light_on(body: dict[str, Any]) -> bool | None:
         return None
     found = False
     for item in lights.values():
-        if isinstance(item, dict) and "lightState" in item:
+        if isinstance(item, dict) and str(
+            item.get("lightState") or ""
+        ).strip().upper() not in ("", "UNKNOWN"):
             found = True
             if str(item.get("lightState")).upper() != "OFF":
                 return True
     return False if found else None
+
+
+def maintenance_messages(body: dict[str, Any]) -> list[Any] | None:
+    """Maintenance Minder messages; the live refresh nests them differently than the cached poll."""
+    minder = get_path(body, "maintenanceMinder")
+    if not isinstance(minder, dict):
+        return None
+    groups = [
+        minder,
+        *(item for item in minder.get("data") or [] if isinstance(item, dict)),
+    ]
+    return [message for group in groups for message in group.get("messages") or []]
 
 
 def maintenance_minder_on(body: dict[str, Any]) -> bool | None:
@@ -401,3 +416,15 @@ def maintenance_required(body: dict[str, Any]) -> str | None:
         key=lambda code: (code.isdigit(), int(code) if code.isdigit() else code)
     )
     return "".join(_maintenance_required) if _maintenance_required else None
+
+
+def engine_running(body: dict[str, Any]) -> bool | None:
+    """Honda reports "OFF", "ON", or "IG RUN" (ignition running); anything but OFF means running."""
+    status = (
+        str(get_path(body, "remoteEngineStart.vehicleStartEvent.resStatus") or "")
+        .strip()
+        .upper()
+    )
+    if status in ("", "UNKNOWN"):
+        return None
+    return status != "OFF"

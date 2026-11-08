@@ -54,6 +54,7 @@
       "vehicle_speed": {"name": "Vehicle speed"},
       "remote_engine_status": {"name": "Remote engine status"},
       "last_update": {"name": "Last update"},
+      "maintenance_items": {"name": "Maintenance items"},
       "cabin_temperature": {"name": "Cabin temperature"}
     },
     "binary_sensor": {
@@ -64,6 +65,14 @@
       "any_light_on": {"name": "Any light on"},
       "warning_lamp_on": {"name": "Warning lamp on"},
       "remote_engine_running": {"name": "Remote engine running"},
+      "front_driver_door": {"name": "Front driver door"},
+      "front_passenger_door": {"name": "Front passenger door"},
+      "rear_driver_side_door": {"name": "Rear driver-side door"},
+      "rear_passenger_side_door": {"name": "Rear passenger-side door"},
+      "front_driver_window": {"name": "Front driver window"},
+      "front_passenger_window": {"name": "Front passenger window"},
+      "rear_left_window": {"name": "Rear left window"},
+      "rear_right_window": {"name": "Rear right window"},
       "maintenance_minder_on": {"name": "Maintenance minder on"}
     },
     "button": {
